@@ -66,6 +66,8 @@ test("rejects empty specialist output", async () => {
 test("allows marketing-copy drafts but blocks external social publishing", () => {
   const draft = assessTask({title:"Write social media marketing copy",description:"Draft three promotional captions for a product.",eligible:true,reward_usdc:"1.00"});
   assert.equal(draft.eligible,true);
+  const socialPosts = assessTask({title:"Write social media posts",description:"Draft five short captions for a product; do not publish them.",eligible:true,reward_usdc:"1.00"});
+  assert.equal(socialPosts.eligible,true);
   const publish = assessTask({title:"Publish product announcement",description:"Post the announcement on our public social account.",eligible:true,reward_usdc:"1.00"});
   assert.equal(publish.eligible,false);
 });
