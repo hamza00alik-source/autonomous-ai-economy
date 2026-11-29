@@ -34,7 +34,7 @@ export function scoreTask(task) {
 const BLOCK_PATTERNS = [
   /\b(stake|deposit|buy[- ]in|pay to enter|purchase required|claim bond|bounty bond|gas fee|transaction fee)\b/i,
   /\b(wallet connect|connect (?:a|the|your) wallet|sign (?:a|the)? transaction|transaction signing|transfer funds|send crypto|private key|seed phrase)\b/i,
-  /\b(?:post|publish|promote|advertise|comment|reply|like|follow)\b.{0,100}\b(?:social|public|account|platform|twitter|x\.com|reddit|linkedin|instagram|facebook)\b|\b(?:social|public|account|platform|twitter|x\.com|reddit|linkedin|instagram|facebook)\b.{0,100}\b(?:post|publish|promote|advertise|comment|reply|like|follow)\b/i,
+  /\b(?:post|publish|promote|advertise|comment|reply|like|follow|share)\b.{0,100}\b(?:on|to|via|in)\b.{0,50}\b(?:social|public|account|platform|twitter|x\.com|reddit|linkedin|instagram|facebook)\b|\b(?:publish|promote|advertise|comment|reply|like|follow|share)\b.{0,100}\b(?:social|public|account|platform|twitter|x\.com|reddit|linkedin|instagram|facebook)\b/i,
   /\b(?:cold outreach|cold email|reach out to|send (?:an? )?email to|email (?:the|a|all)\b|dm (?:the|a|all)\b|contact (?:the|a|all)\b|message (?:the|a|all)\b)/i,
   /\b(?:create (?:an? )?account|account creation|register (?:an? )?account|sign[- ]?up|sign[- ]?in|log[- ]?in|login to|credentials|password|access (?:an? )?account|connect (?:an? )?account)\b/i,
   /\b(?:collect|scrape|harvest|extract|compile|gather)\b.{0,100}\b(?:personal data|personal information|pii|email addresses|phone numbers|contact details|private data)\b|\b(?:personal data|personal information|pii|email addresses|phone numbers|contact details|private data)\b.{0,100}\b(?:collect|scrape|harvest|extract|compile|gather)\b/i,
