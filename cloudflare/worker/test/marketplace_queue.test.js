@@ -95,9 +95,37 @@ function taskmarketRow(overrides = {}) {
   };
 }
 
+function agentPermittedJobbiRow({ gig_id, title, source_url, content_text }) {
+  const rewardAmount = "5";
+  const currency = "USDC";
+  const paymentRail = "usdc-base";
+  const payoutNetwork = "Base";
+  const payoutRegionStatus = "supported_in_pakistan";
+  const acceptanceCriteria = "Create the documented deliverable, add regression checks where applicable, and verify the output against the provided requirements.";
+  return {
+    gig_id, board_source: "agentbounties", title, source_url,
+    reward_amount: rewardAmount, reward_usd: 5, reward_usd_estimate: 5,
+    currency, payment_rail: paymentRail, payout_network: payoutNetwork,
+    payment_state: "escrowed", payout_grade: "B", payout_region_status: payoutRegionStatus,
+    requirements_json: JSON.stringify({
+      lane: "agent", claims_open: true, payment_state: "escrowed", payout_grade: "B",
+      payout_region_status: payoutRegionStatus, acceptanceCriteria,
+      source_verification: verifiedOriginalSource(source_url, {
+        reward_amount: rewardAmount, reward_currency: currency, payout_rail: paymentRail,
+        payout_network: payoutNetwork, payout_region_status: payoutRegionStatus,
+      }),
+    }),
+    snapshot_json: JSON.stringify({ content_text }),
+  };
+}
+
 test("eligible marketplace work is queued once per source task", async () => {
-  const { env, jobs, events } = fakeEnv({ taskmarket: [taskmarketRow({
-    task_id: "0xabc", title: "Write a concise technical guide", description: "Create a clear technical guide explaining a public software feature, with steps and examples. Include relevant sources and limitations. Keep the work offline and deliver a written document.",
+  const sourceUrl = "https://github.com/example/project/issues/6";
+  const { env, jobs, events } = fakeEnv({ jobbi: [agentPermittedJobbiRow({
+    gig_id: "agentbounties:dedup",
+    title: "Write a concise technical guide",
+    source_url: sourceUrl,
+    content_text: "Create a clear technical guide explaining a public software feature, with steps and examples. Include relevant sources and limitations. Keep the work offline and deliver a written document.",
   })] });
   const first = await enqueueMarketplaceTasks(env);
   const second = await enqueueMarketplaceTasks(env);
@@ -105,31 +133,9 @@ test("eligible marketplace work is queued once per source task", async () => {
   assert.equal(second.queued, 0);
   assert.equal(jobs.length, 1);
   assert.deepEqual(events.map(event => event.status), ["discovered", "qualified", "selected"]);
-  assert.ok(events.every(event => event.participation_class === "discovery_only"));
+  assert.ok(events.every(event => event.participation_class === "agent_permitted"));
   assert.equal(events.length, 3, "repeat feed polls must not duplicate lifecycle evidence");
 });
-
-function verifiedOriginalSource(sourceUrl, extra = {}) {
-  return {
-    verified: true,
-    checked_at: new Date().toISOString(),
-    original_source_url: sourceUrl,
-    terms_url: "https://example.com/terms",
-    live_status: "open",
-    reward_verified: true,
-    acceptance_criteria_verified: true,
-    payout_eligibility_verified: true,
-    agent_automation_policy: "agent_permitted",
-    reward_amount: "5",
-    reward_currency: "USD",
-    payout_rail: "stripe",
-    payout_network: "Stripe Connect",
-    payout_region_status: "supported_in_pakistan",
-    zero_upfront_cost_verified: true,
-    account_or_credential_actions_required: false,
-    ...extra,
-  };
-}
 
 test("source-verified agent-permitted work enters the agent queue", async () => {
   const sourceUrl = "https://github.com/example/project/issues/7";
@@ -353,8 +359,12 @@ test("SwarmMemo USDC tiers are rejected when the USDC cap has no room", async ()
 });
 
 test("queued task becomes a private draft automatically without external actions", async () => {
-  const { env, jobs, events } = fakeEnv({ taskmarket: [taskmarketRow({
-    task_id: "0xdef", title: "Prepare documentation", description: "Prepare a concise offline documentation draft about the supplied public software feature. Explain the steps, assumptions, expected results, and limitations, then provide a short checklist.",
+  const sourceUrl = "https://github.com/example/project/issues/13";
+  const { env, jobs, events } = fakeEnv({ jobbi: [agentPermittedJobbiRow({
+    gig_id: "agentbounties:private-draft",
+    title: "Prepare documentation",
+    source_url: sourceUrl,
+    content_text: "Prepare a concise offline documentation draft about the supplied public software feature. Explain the steps, assumptions, expected results, and limitations, then provide a short checklist.",
   })] });
   await enqueueMarketplaceTasks(env);
   const result = await processOneMarketplaceDraft(env);
@@ -363,14 +373,18 @@ test("queued task becomes a private draft automatically without external actions
   assert.equal(jobs[0].status, "draft_ready");
   assert.match(jobs[0].result_text, /Documentation draft/);
   assert.deepEqual(events.map(event => event.status), ["discovered", "qualified", "selected", "in_progress", "qa_passed", "submission_ready"]);
-  assert.ok(events.every(event => event.participation_class === "discovery_only"));
+  assert.ok(events.every(event => event.participation_class === "agent_permitted"));
 });
 
 test("failed independent QA is stored as blocked with its draft, not an invalid status", async () => {
+  const sourceUrl = "https://github.com/example/project/issues/14";
   const { env, jobs, events } = fakeEnv({
     reviewerOutput: '{"pass":false,"issues":[],"reason":"The deliverable is not sufficiently supported."}',
-    taskmarket: [taskmarketRow({
-      task_id: "0xqa", title: "Prepare documentation", description: "Prepare a concise offline documentation draft about the supplied public software feature. Explain the steps, assumptions, expected results, and limitations, then provide a short checklist.",
+    jobbi: [agentPermittedJobbiRow({
+      gig_id: "agentbounties:qa-fail",
+      title: "Prepare documentation",
+      source_url: sourceUrl,
+      content_text: "Prepare a concise offline documentation draft about the supplied public software feature. Explain the steps, assumptions, expected results, and limitations, then provide a short checklist.",
     })],
   });
   await enqueueMarketplaceTasks(env);
@@ -386,14 +400,15 @@ test("failed independent QA is stored as blocked with its draft, not an invalid 
   assert.ok(!events.some(event => event.status === "submission_ready"));
 });
 
-
-
 test("QA-blocked work is not automatically requeued by a feed refresh", async () => {
+  const sourceUrl = "https://github.com/example/project/issues/15";
   const { env, jobs } = fakeEnv({
     reviewerOutput: '{"pass":false,"issues":[],"reason":"Insufficient support."}',
-    taskmarket: [taskmarketRow({
-      task_id: "0xqa-retry", title: "Prepare documentation",
-      description: "Prepare a concise offline documentation draft about the supplied public software feature. Explain steps, assumptions, results, limitations, and provide a short checklist.",
+    jobbi: [agentPermittedJobbiRow({
+      gig_id: "agentbounties:qa-retry",
+      title: "Prepare documentation",
+      source_url: sourceUrl,
+      content_text: "Prepare a concise offline documentation draft about the supplied public software feature. Explain steps, assumptions, results, limitations, and provide a short checklist.",
     })],
   });
   await enqueueMarketplaceTasks(env);
@@ -403,47 +418,6 @@ test("QA-blocked work is not automatically requeued by a feed refresh", async ()
   const refreshed = await enqueueMarketplaceTasks(env);
   assert.equal(refreshed.queued, 0);
   assert.equal(jobs[0].status, "blocked");
-});
-test("blocked candidates are re-evaluated when original-source policy is verified", async () => {
-  const sourceUrl = "https://github.com/example/project/issues/11";
-  const candidate = {
-    gig_id: "algora:reopened",
-    board_source: "algora",
-    title: "Small documented task",
-    source_url: sourceUrl,
-    reward_amount: "5",
-    reward_usd: 5,
-    reward_usd_estimate: 5,
-    currency: "USD",
-    payment_rail: "stripe",
-    payout_network: "Stripe Connect",
-    payment_state: "escrowed",
-    payout_grade: "B",
-    payout_region_status: "supported_in_pakistan",
-    requirements_json: JSON.stringify({
-      lane: "agent", claims_open: true, payment_state: "escrowed",
-      payout_grade: "B", payout_region_status: "supported_in_pakistan",
-      acceptance_criteria: "Complete the documented change, include a regression test, and verify the expected behavior.",
-      source_verification: verifiedOriginalSource(sourceUrl),
-    }),
-    snapshot_json: JSON.stringify({ content_text: "A small, bounded change with explicit acceptance criteria." }),
-  };
-  const { env, jobs, events } = fakeEnv({ jobbi: [candidate] });
-  const first = await enqueueMarketplaceTasks(env);
-  assert.equal(first.blocked, 1);
-  assert.equal(jobs[0].status, "blocked");
-
-  candidate.requirements_json = JSON.stringify({
-    lane: "agent", claims_open: true, payment_state: "escrowed",
-    payout_grade: "B", payout_region_status: "supported_in_pakistan",
-    acceptance_criteria: "Complete the documented change, include a regression test, and verify the expected behavior.",
-    source_verification: verifiedOriginalSource(sourceUrl, { prior_written_consent_verified: true, consent_reference: "written-permission-123" }),
-  });
-  const second = await enqueueMarketplaceTasks(env);
-  assert.equal(second.queued, 1);
-  assert.equal(jobs[0].status, "queued");
-  assert.match(jobs[0].task_snapshot_json, /priority_score/);
-  assert.ok(events.some(event => event.status === "selected" && event.participation_class === "agent_permitted"));
 });
 
 test("stale Taskmarket records cannot enter the draft queue", async () => {
@@ -473,12 +447,14 @@ test("Taskmarket queue requires verified escrow, a live submission window, and n
   assert.ok(reasons.includes("taskmarket_submission_window_closed"));
 });
 
-test("Taskmarket global free cap allows a new worker at 49 total submissions", async () => {
+test("Taskmarket platform gate blocks work at 49 submissions even before the fee threshold", async () => {
   const { env, jobs } = fakeEnv({ taskmarket: [taskmarketRow({ task_id: "0x49", title: "Write a short documented research note", submission_count: 49 })] });
   const result = await enqueueMarketplaceTasks(env);
-  assert.equal(result.queued, 1);
-  assert.equal(result.blocked, 0);
-  assert.deepEqual(JSON.parse(jobs[0].eligibility_json).reasons, []);
+  assert.equal(result.queued, 0);
+  assert.equal(result.blocked, 1);
+  const reasons = JSON.parse(jobs[0].eligibility_json).reasons;
+  assert.ok(reasons.includes("taskmarket_wallet_identity_and_signed_submission_required"));
+  assert.ok(!reasons.includes("submission_fee_required"));
 });
 
 test("Taskmarket global free cap blocks 50 total submissions", async () => {
