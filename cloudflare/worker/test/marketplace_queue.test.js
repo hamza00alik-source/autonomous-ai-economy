@@ -95,6 +95,28 @@ function taskmarketRow(overrides = {}) {
   };
 }
 
+function verifiedOriginalSource(sourceUrl, extra = {}) {
+  return {
+    verified: true,
+    checked_at: new Date().toISOString(),
+    original_source_url: sourceUrl,
+    terms_url: "https://example.com/terms",
+    live_status: "open",
+    reward_verified: true,
+    acceptance_criteria_verified: true,
+    payout_eligibility_verified: true,
+    agent_automation_policy: "agent_permitted",
+    reward_amount: "5",
+    reward_currency: "USD",
+    payout_rail: "stripe",
+    payout_network: "Stripe Connect",
+    payout_region_status: "supported_in_pakistan",
+    zero_upfront_cost_verified: true,
+    account_or_credential_actions_required: false,
+    ...extra,
+  };
+}
+
 function agentPermittedJobbiRow({ gig_id, title, source_url, content_text }) {
   const rewardAmount = "5";
   const currency = "USDC";
@@ -109,7 +131,7 @@ function agentPermittedJobbiRow({ gig_id, title, source_url, content_text }) {
     payment_state: "escrowed", payout_grade: "B", payout_region_status: payoutRegionStatus,
     requirements_json: JSON.stringify({
       lane: "agent", claims_open: true, payment_state: "escrowed", payout_grade: "B",
-      payout_region_status: payoutRegionStatus, acceptanceCriteria,
+      payout_region_status: payoutRegionStatus, acceptance_criteria: acceptanceCriteria,
       source_verification: verifiedOriginalSource(source_url, {
         reward_amount: rewardAmount, reward_currency: currency, payout_rail: paymentRail,
         payout_network: payoutNetwork, payout_region_status: payoutRegionStatus,
