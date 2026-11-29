@@ -442,6 +442,48 @@ test("QA-blocked work is not automatically requeued by a feed refresh", async ()
   assert.equal(jobs[0].status, "blocked");
 });
 
+test("blocked candidates are re-evaluated when original-source policy is verified", async () => {
+  const sourceUrl = "https://github.com/example/project/issues/11";
+  const candidate = {
+    gig_id: "algora:reopened",
+    board_source: "algora",
+    title: "Small documented task",
+    source_url: sourceUrl,
+    reward_amount: "5",
+    reward_usd: 5,
+    reward_usd_estimate: 5,
+    currency: "USD",
+    payment_rail: "stripe",
+    payout_network: "Stripe Connect",
+    payment_state: "escrowed",
+    payout_grade: "B",
+    payout_region_status: "supported_in_pakistan",
+    requirements_json: JSON.stringify({
+      lane: "agent", claims_open: true, payment_state: "escrowed",
+      payout_grade: "B", payout_region_status: "supported_in_pakistan",
+      acceptance_criteria: "Complete the documented change, include a regression test, and verify the expected behavior.",
+      source_verification: verifiedOriginalSource(sourceUrl),
+    }),
+    snapshot_json: JSON.stringify({ content_text: "A small, bounded change with explicit acceptance criteria." }),
+  };
+  const { env, jobs, events } = fakeEnv({ jobbi: [candidate] });
+  const first = await enqueueMarketplaceTasks(env);
+  assert.equal(first.blocked, 1);
+  assert.equal(jobs[0].status, "blocked");
+
+  candidate.requirements_json = JSON.stringify({
+    lane: "agent", claims_open: true, payment_state: "escrowed",
+    payout_grade: "B", payout_region_status: "supported_in_pakistan",
+    acceptance_criteria: "Complete the documented change, include a regression test, and verify the expected behavior.",
+    source_verification: verifiedOriginalSource(sourceUrl, { prior_written_consent_verified: true, consent_reference: "written-permission-123" }),
+  });
+  const second = await enqueueMarketplaceTasks(env);
+  assert.equal(second.queued, 1);
+  assert.equal(jobs[0].status, "queued");
+  assert.match(jobs[0].task_snapshot_json, /priority_score/);
+  assert.ok(events.some(event => event.status === "selected" && event.participation_class === "agent_permitted"));
+});
+
 test("stale Taskmarket records cannot enter the draft queue", async () => {
   const { env, jobs } = fakeEnv({ taskmarket: [taskmarketRow({
     task_id: "0xstale",
