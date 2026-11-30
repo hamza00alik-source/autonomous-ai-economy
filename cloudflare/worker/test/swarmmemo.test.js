@@ -22,7 +22,7 @@ test("normalizes the actual SwarmMemo rewarded feed envelope", () => {
         deadline: 1795942233
       }]
     }
-  });
+  }, Date.parse("2026-11-25T08:00:00.000Z"));
   assert.equal(tasks.length, 1);
   assert.equal(tasks[0].task_id, "task-123");
   assert.equal(tasks[0].eligible, 1);
