@@ -66,6 +66,8 @@ test("rejects empty specialist output", async () => {
 test("allows marketing-copy drafts but blocks external social publishing", () => {
   const draft = assessTask({title:"Write social media marketing copy",description:"Draft three promotional captions for a product.",eligible:true,reward_usdc:"1.00"});
   assert.equal(draft.eligible,true);
+  const socialPosts = assessTask({title:"Write social media posts",description:"Draft five short captions for a product; do not publish them.",eligible:true,reward_usdc:"1.00"});
+  assert.equal(socialPosts.eligible,true);
   const publish = assessTask({title:"Publish product announcement",description:"Post the announcement on our public social account.",eligible:true,reward_usdc:"1.00"});
   assert.equal(publish.eligible,false);
 });
@@ -168,6 +170,16 @@ test("competition score differentiates crowded tasks without treating competitio
     eligible: true, reward: "1.00", submission_count: 80,
   }, "non-taskmarket");
   assert.equal(crowded.eligible, true);
+});
+
+test("Taskmarket platform wallet and signed-write requirement blocks otherwise eligible work", () => {
+  const result = assessTask({
+    title: "Write a short documented research note",
+    description: "Create a source-backed note with clear acceptance criteria and no external costs.",
+    eligible: true, reward: "1.00", submission_count: 1,
+  }, "taskmarket");
+  assert.equal(result.eligible, false);
+  assert.ok(result.reasons.includes("taskmarket_wallet_identity_and_signed_submission_required"));
 });
 
 test("Taskmarket submission fee gate blocks listings past the global free cap", () => {
