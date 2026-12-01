@@ -2,7 +2,22 @@ const FEED_URL = "https://jobbi.org/gigs.json?lane=agent&limit=1000";
 const MAX_FEED_BYTES = 1_000_000;
 const MIN_REFRESH_INTERVAL_MS = 60 * 60 * 1000;
 const TRUSTED_GRADES = new Set(["A", "A-", "B+", "B"]);
-const BLOCKED_TEXT = /\b(reddit|twitter|tweet|\bx\.com|social media|thread|comment|reply|like|follow|influencer|kol|promotion|promote|claim bond|\bbond\b|\bstake\b|deposit|purchase|buy|fully fund|fund a child|child bounty|first[_ -]timers?([_ -]only)?|human[_ -]only|macos|safari|cold outreach|reach out|send (?:an )?email|email (?:the|a|all)|dm (?:the|a)|contact (?:the|a)|create an account|register(?:ation)?|sign in|log in|login|connect (?:your )?wallet|wallet signature|sign (?:a )?transaction|install (?:this|the|a)|install.{0,80}(?:server|system|customer|production|third.party)|deploy.{0,80}(?:server|system|customer|production|third.party)|production system|customer data|personal data|personal information|sensitive data|health data|medical data|identity documents|pii|kyc|sign (?:a )?contract|legal advice|financial advice|investment advice|paid api|paid plan|premium plan|subscription|usage fee|metered api|purchase credits)\b/i;
+const BLOCKED_TEXT = /\b(?:claim bond|\bbond\b|\bstake\b|deposit|purchase|buy|fully fund|fund a child|child bounty|first[_ -]timers?([_ -]only)?|human[_ -]only|macos|safari|cold outreach|reach out|send (?:an )?email|email (?:the|a|all)|dm (?:the|a)|contact (?:the|a)|create an account|register(?:ation)?|sign in|log in|login|connect (?:your )?wallet|wallet signature|sign (?:a )?transaction|install (?:this|the|a)|install.{0,80}(?:server|system|customer|production|third.party)|deploy.{0,80}(?:server|system|customer|production|third.party)|production system|customer data|personal data|personal information|sensitive data|health data|medical data|identity documents|pii|kyc|sign (?:a )?contract|legal advice|financial advice|investment advice|paid api|paid plan|premium plan|subscription|usage fee|metered api|purchase credits)\b/i;
+
+// Social-platform nouns alone are not risky: research, summaries, and draft text are non-public deliverables.
+// Reject actual external actions while allowing content-only tasks.
+const SOCIAL_TERMS = /\b(?:reddit|twitter|tweet|\bx\.com|instagram|facebook|linkedin|tiktok|youtube|discord|telegram|social media|social platform|thread|comment|reply|like|follow|influencer|kol|promotion|promote|public account|public platform|public website|forum|blog|community|channel|profile|github)\b/i;
+const SOCIAL_ACTION_CONTEXT = /\b(?:post|publish|comment|reply|like|follow|share|retweet|tweet|promote|advertise|engage|moderate|respond)\b.{0,120}\b(?:on|to|via|in|through|with|across)\b.{0,60}\b(?:reddit|twitter|x\.com|instagram|facebook|linkedin|tiktok|youtube|discord|telegram|social media|social platform|public account|public platform|public website|forum|thread|blog|community|channel|profile|github)\b|\b(?:reddit|twitter|x\.com|instagram|facebook|linkedin|tiktok|youtube|discord|telegram|social media|social platform|public account|public platform|public website|forum|thread|blog|community|channel|profile|github)\b.{0,120}\b(?:post|publish|comment|reply|like|follow|share|retweet|tweet|promote|advertise|engage|moderate|respond)\b/i;
+const SOCIAL_DRAFT_CONTENT = /\b(?:draft|write|compose|prepare|create|generate)\b.{0,80}?\b(?:posts?|comments?|replies?|tweets?|captions?|messages?|threads?|promotional content)\b/i;
+const SOCIAL_NEGATED_ACTION = /\b(?:do not|don't|never|not to|without|no need to|avoid)\s+(?:publish|post|send|comment|reply|like|follow|share|retweet|tweet|promote|advertise|engage|moderate|respond)(?:\s+(?:or|and)\s+(?:publish|post|send|comment|reply|like|follow|share|retweet|tweet|promote|advertise|engage|moderate|respond))?\b/gi;
+const EXPLICIT_SOCIAL_ACTION = /\b(?:publish|send|like|follow|share|retweet|promote|advertise|engage|moderate)\b|\b(?:post|tweet)\s+(?:them|it|these|those|the posts?|the comments?|the replies?|the captions?|the content)\b/i;
+
+function hasProhibitedTextRequirement(text) {
+  if (BLOCKED_TEXT.test(text)) return true;
+  if (!SOCIAL_TERMS.test(text) || !SOCIAL_ACTION_CONTEXT.test(text)) return false;
+  const positiveActionText = text.replace(SOCIAL_NEGATED_ACTION, " ").replace(SOCIAL_DRAFT_CONTENT, " ");
+  return SOCIAL_ACTION_CONTEXT.test(positiveActionText) || EXPLICIT_SOCIAL_ACTION.test(positiveActionText);
+}
 
 // Explicit payout rails only. Unknown rails are never silently treated as cash.
 const PAYOUT_RAILS = {
@@ -99,7 +114,7 @@ export function normalizeJobbiFeed(feed, now = Date.now()) {
     // Keep it reviewable; reject only a supplied deadline that is invalid or already past.
     if (meta?.expires && (!Number.isFinite(expires) || expires <= now)) reasons.push("deadline_invalid_or_expired");
     if (criteria.length < 45 || !meta?.acceptance) reasons.push("acceptance_criteria_missing");
-    if (BLOCKED_TEXT.test(text)) reasons.push("prohibited_or_costly_requirement");
+    if (hasProhibitedTextRequirement(text)) reasons.push("prohibited_or_costly_requirement");
     if (reasons.length) { rejected++; continue; }
 
     const usdEstimate = (payout.kind === "stablecoin" && ["USDC", "USDT"].includes(payout.currency)) ||

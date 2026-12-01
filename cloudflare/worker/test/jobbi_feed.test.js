@@ -116,6 +116,26 @@ test("rejects social promotion, bonds, installation, personal data and paid APIs
   assert.equal(result.rejected,6);
 });
 
+test("allows public-social research and draft content while blocking required external posting", () => {
+  const safe = [
+    { id: "social-research", title: "Summarize Reddit threads about product feedback", content_text: "Analyze public comments and provide a neutral summary." },
+    { id: "support-drafts", title: "Draft customer-support replies from supplied scenarios", content_text: "Write three response drafts for review; do not send them." },
+    { id: "instagram-drafts", title: "Create promotional captions for Instagram from supplied product facts", content_text: "Prepare five caption drafts. Do not publish or post them." },
+    { id: "tweet-drafts", title: "Write five tweets for a campaign; do not publish them", content_text: "Text-only drafts, no account action." },
+    { id: "code-comments", title: "Write explanatory comments in a GitHub code sample", content_text: "Add comments to the source code only." },
+  ].map(item => ({ ...baseGig, ...item }));
+  const blocked = [
+    { id: "reddit-post", title: "Post 10 comments on Reddit", content_text: "Publish comments on the public forum." },
+    { id: "twitter-reply", title: "Reply to users on Twitter", content_text: "Send responses to public users." },
+    { id: "instagram-engagement", title: "Like and follow accounts on Instagram", content_text: "Engage with accounts publicly." },
+    { id: "public-promo", title: "Publish promotional content on social media", content_text: "Post the content publicly." },
+    { id: "github-comment", title: "Comment on GitHub issues", content_text: "Leave public comments on issues." },
+  ].map(item => ({ ...baseGig, ...item }));
+  const result = normalizeJobbiFeed({ items: [...safe, ...blocked] }, now);
+  assert.deepEqual(result.items.map(item => item.gig_id), safe.map(item => item.id));
+  assert.equal(result.rejected, blocked.length);
+});
+
 test("polls Jobbi at most hourly and does not fetch during the cooldown", async () => {
   const env={DB:{prepare(sql){return {first:async()=>({finished_at:new Date(now-30*60*1000).toISOString()})};}}};
   const result=await syncJobbiFeed(env,async()=>{throw new Error("must not fetch");},new Date(now));
