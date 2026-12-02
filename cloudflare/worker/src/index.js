@@ -667,7 +667,7 @@ async function processOne(env) {
       max_completion_tokens: MAX_OUTPUT_TOKENS,
       chat_template_kwargs: { enable_thinking: false },
       response_format: { type: "json_object" },
-      temperature: 0.2,
+      temperature: 0,
     });
     const raw = extractModelText(modelResult);
     const draft = await validateOrRepairDraft(env, facts, raw, modelResult);
