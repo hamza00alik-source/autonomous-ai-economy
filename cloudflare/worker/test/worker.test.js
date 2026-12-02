@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createHmac, createHash } from "node:crypto";
 import worker, { validFacts, validateDraft, estimateNeurons, extractModelText, validateOrRepairDraft, constantTimeEqual, DAILY_NEURON_BUDGET,
-  verifyNowPaymentsSignature, paymentStatusFromWebhook } from "../src/index.js";
+  verifyNowPaymentsSignature, paymentStatusFromWebhook, processOne } from "../src/index.js";
 
 const facts = {
   product_name: "MOBA Objective Props",
@@ -115,6 +115,62 @@ test("draft validator rejects unsupported performance claims and omitted disclos
 test("budget estimator remains bounded and uses a safety margin", () => {
   const estimate = estimateNeurons(facts);
   assert.ok(estimate > 0 && estimate < DAILY_NEURON_BUDGET);
+});
+
+test("private AI task runner uses deterministic JSON mode and persists only a validated unpublished draft", async () => {
+  const operations = [];
+  const calls = [];
+  const env = {
+    DB: {
+      prepare(sql) {
+        return {
+          bind(...params) {
+            return {
+              run: async () => {
+                operations.push({ sql, params, method: "run" });
+                return { meta: { changes: 1 } };
+              },
+              first: async () => {
+                operations.push({ sql, params, method: "first" });
+                if (sql.includes("RETURNING task_id,payload_json")) {
+                  return { task_id: "ai-task-deterministic-test", payload_json: JSON.stringify(facts) };
+                }
+                if (sql.includes("RETURNING reserved_neurons")) {
+                  return { reserved_neurons: estimateNeurons(facts) };
+                }
+                return null;
+              },
+            };
+          },
+        };
+      },
+    },
+    AI: {
+      run: async (model, options) => {
+        calls.push({ model, options });
+        return { response: JSON.stringify(draft) };
+      },
+    },
+  };
+
+  const result = await processOne(env);
+  assert.equal(result.processed, true);
+  assert.equal(result.status, "completed");
+  assert.equal(result.task_id, "ai-task-deterministic-test");
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].model, "@cf/zai-org/glm-4.7-flash");
+  assert.equal(calls[0].options.temperature, 0);
+  assert.deepEqual(calls[0].options.response_format, { type: "json_object" });
+  assert.equal(calls[0].options.chat_template_kwargs.enable_thinking, false);
+
+  const reservation = operations.find(item => item.sql.includes("reserved_neurons=reserved_neurons+?"));
+  assert.equal(reservation.params[0], estimateNeurons(facts));
+  const completion = operations.find(item => item.sql.includes("SET status='completed'"));
+  assert.ok(completion);
+  const savedDraft = JSON.parse(completion.params[0]);
+  assert.equal(savedDraft.status, "draft");
+  assert.equal(savedDraft.published, false);
+  assert.equal(savedDraft.ai_disclosure, facts.ai_disclosure);
 });
 
 test("constant time comparison handles equal and unequal secrets", () => {
