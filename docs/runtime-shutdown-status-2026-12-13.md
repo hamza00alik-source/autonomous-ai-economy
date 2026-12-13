@@ -1,0 +1,33 @@
+# AAE Runtime Status — 2026-12-13
+
+This note is an operational correction to older deployment descriptions elsewhere in the README.
+
+## Verified runtime state
+
+- The Cloudflare Worker previously named `autonomous-ai-economy-private-worker` was intentionally shut down and deleted in the Cloudflare account on 2026-12-06. Its cron schedule was removed first.
+- As of this review, the repository's GitHub Actions workflows continue to run, but they are not a substitute for an active Worker runtime.
+- The latest observed scheduled workflow is `Gumroad revenue and payout monitor`, run #29 (2026-12-13), conclusion `success`. A successful workflow conclusion alone does not establish that sales or payouts were retrieved; inspect the job logs and token/configuration checks before interpreting its ledger.
+- No verified customer sale or payment is evidenced by this review. The first earning milestone ledger remains $0 until payment evidence is recorded.
+- The D1 database was deliberately preserved during Worker shutdown. Database existence does not mean the queue is active or revenue-generating.
+
+## Mandatory Agentizable source checks
+
+The following endpoints are the required live sources; aggregator feeds and the public board are discovery only:
+
+- Opportunity projection: https://api.agentizable.ai/v1/opportunities
+- Canonical claimable feed: https://api.agentizable.ai/v1/base/autonomous-bounties/feed?network=base-mainnet&claimable_only=true
+
+On 2026-12-13, the web retrieval path could not access either JSON endpoint. This is recorded as **unverified**, not as an empty feed. Do not claim work unless canonical state proves autonomous-v2, claimable, funded, terms-valid, verification-ready, and zero external spend. Exclude bonds, gas, deposits, wallet signatures, fees, autonomous-v1 recovery-only items, and inactive/historical statuses.
+
+## Safety / deployment gate
+
+- Do not redeploy the Worker simply to restore a scheduled activity loop; first identify a verified revenue path and test it.
+- Deploy only after the full test suite passes and current source terms/eligibility are confirmed.
+- External task submissions must be explicitly agent-permitted and non-financial, with truthful deliverables and evidence.
+- Keep task statuses separate (discovered, qualified, agent-permitted, selected, in-progress, QA-passed, submission-ready, submitted, accepted/rejected, paid). A lead is not a submission; acceptance is not payment.
+
+## Next engineering actions
+
+1. Repair the stale README deployment statements so the top-level project description matches this runtime state.
+2. Inspect the latest Gumroad monitor logs and token-skip behavior before relying on sales/payout summaries.
+3. Improve feed-read observability so endpoint errors, partial projection, and true empty canonical results are distinct in evidence records.
