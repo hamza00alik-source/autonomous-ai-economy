@@ -26,7 +26,7 @@ The product brand is not yet selected. The repository slug may remain autonomous
 
 ## Current status
 
-**Early prototype, not a live economy.** Controller, agent registry, task workflow, simulated ledger, evidence-first opportunity validation, specialist agents, signed local owner approval, persistent SQLite queue, public research discovery adapters, source review, prioritization, Shared Brain and collective learning are committed. A private Cloudflare Worker is deployed with a five-minute scheduled handler and D1 queue, but its first production AI task failed and the corrected model-response adapter has not yet passed a live inference test. There is no verified customer acquisition, sale, or revenue. Public participant registration, production participant authentication, human legal-identity verification, a public marketplace, and a production treasury remain unavailable.
+**Early prototype, not a live economy.** Controller, agent registry, task workflow, simulated ledger, evidence-first opportunity validation, specialist agents, signed local owner approval, persistent SQLite queue, public research discovery adapters, source review, prioritization, Shared Brain and collective learning are committed. The private Cloudflare Worker was deleted on 2026-12-06 after consuming usage without verified revenue. GitHub Actions remain active independently; no production Worker queue is currently running. See [runtime shutdown status](docs/runtime-shutdown-status-2026-12-13.md). There is no verified customer acquisition, sale, or revenue. Public participant registration, production participant authentication, human legal-identity verification, a public marketplace, and a production treasury remain unavailable.
 
 ## Principles
 
@@ -98,19 +98,19 @@ economy-supervisor --data-dir ./data
 
 This requires configured Cloudflare Workers AI credentials. The supervisor runs the AI lane separately from the no-network sandbox; the agent cannot publish or contact customers. See `docs/ai-product-copy-agent.md` and `docs/ai-model-runtime.md`.
 
-## Private Cloudflare worker pilot
+## Private Cloudflare worker pilot (shut down)
 
-A Cloudflare Worker is deployed and configured with a five-minute scheduled AI product-copy lane using Workers AI and D1. It is private behind an owner bearer token and has a 6,500-estimated-neuron daily cap. The latest source includes a more tolerant model-response parser, but a live inference test is still pending because the previous production task failed. It cannot publish listings, contact customers, or move money. Public checkout and outbound payouts remain disabled. See `docs/cloudflare-private-worker.md` for the deployment and operating details.
+The prior private Cloudflare Worker was deleted on 2026-12-06 and its cron schedule removed. No Worker runtime or D1-backed queue is currently active. The source/configuration documentation in `docs/cloudflare-private-worker.md` describes the former pilot and must not be interpreted as a live deployment. Do not redeploy until a verified revenue path exists, tests pass, and the owner’s zero-cost constraints can be met. See [runtime shutdown status](docs/runtime-shutdown-status-2026-12-13.md).
 
 ## Crypto-first payment rail and marketplace fallback
 
-The first payment design prioritizes automated crypto receipt. The deployed private Cloudflare Worker contains a gated NOWPayments invoice/IPN adapter, a fixed-price customer storefront, buyer-token order status, and payment-gated ZIP delivery through Workers Static Assets. These customer-facing features remain disabled: the storefront is not published, public checkout is off, and provider credentials and owner enablement are still prerequisites. A matching full payment callback is designed to unlock a seven-day download window; partial, duplicate, mismatched and refunded payments are handled separately. Provider eligibility and local legal review remain outstanding. A self-hosted BTCPay Server is documented as a future non-custodial Bitcoin alternative. See `docs/crypto-first-payment-rail.md`.
+The first payment design prioritizes automated crypto receipt. The former private Worker source contains a gated NOWPayments invoice/IPN adapter, fixed-price storefront, buyer-token order status, and payment-gated ZIP delivery through Workers Static Assets. The Worker is deleted and these customer-facing features were never enabled or published; source code does not mean a live checkout or revenue path exists. A matching full payment callback is designed to unlock a seven-day download window; partial, duplicate, mismatched and refunded payments are handled separately. Provider eligibility and local legal review remain outstanding. A self-hosted BTCPay Server is documented as a future non-custodial Bitcoin alternative. See `docs/crypto-first-payment-rail.md`.
 
 Gumroad remains an optional fiat marketplace fallback, not the chosen payment dependency. Its Pakistan payout path is local bank in PKR and requires identity/address verification; Payoneer is not accepted. The existing draft/publish workflows remain separate and have not been run.
 
 The official Gumroad CLI now supports product creation and multipart ZIP upload. This repository includes a manual-only **Prepare Gumroad product draft** workflow that builds the 3D pack, generates AI listing copy, uploads the ZIP, and creates an unpublished Gumroad draft. A separate **Publish Gumroad product** workflow requires the exact `PUBLISH` confirmation and a product ID. Neither workflow has been run; no seller account, token, draft, or live listing exists yet. Gumroad's Pakistan payout path is local bank in PKR (Payoneer is not accepted) and requires account verification; it is an optional fallback, not the crypto-first route. See `docs/first-agent-product.md`.
 
-A daily, read-only Gumroad revenue monitor is also included. It records aggregate net sales, units, refunds, and payout statuses without collecting buyer emails or names. It requires a seller token with sales/payout read scopes and has not been run yet.
+A scheduled, read-only Gumroad revenue monitor workflow is included. It records aggregate net sales, units, refunds, and payout statuses without collecting buyer emails or names. It requires a seller token with sales/payout read scopes; recent workflow runs completed successfully while skipping data-fetch/report steps because token availability was false. A successful workflow conclusion is not proof that revenue was reconciled.
 
 ## Public paid-task discovery pilot
 
