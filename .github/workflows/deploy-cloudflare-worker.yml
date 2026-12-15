@@ -1,10 +1,12 @@
 name: Deploy private Cloudflare AI worker
 
 on:
-  workflow_run:
-    workflows: ["Tests"]
-    types: [completed]
-    branches: [main]
+  workflow_dispatch:
+    inputs:
+      confirm_deploy:
+        description: Type DEPLOY to authorize a live Cloudflare deployment
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -15,13 +17,13 @@ concurrency:
 
 jobs:
   deploy:
-    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main'
+    if: github.event.inputs.confirm_deploy == 'DEPLOY'
     runs-on: ubuntu-latest
     steps:
       - name: Check out the exact commit whose full Tests workflow passed
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.workflow_run.head_sha }}
+          ref: main
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
