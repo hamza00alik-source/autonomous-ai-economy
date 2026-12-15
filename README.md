@@ -26,7 +26,7 @@ The product brand is not yet selected. The repository slug may remain autonomous
 
 ## Current status
 
-**Early prototype, not a live economy.** Controller, agent registry, task workflow, simulated ledger, evidence-first opportunity validation, specialist agents, signed local owner approval, persistent SQLite queue, public research discovery adapters, source review, prioritization, Shared Brain and collective learning are committed. The private Cloudflare Worker was deleted on 2026-12-06 after consuming usage without verified revenue. GitHub Actions remain active independently; no production Worker queue is currently running. See [runtime shutdown status](docs/runtime-shutdown-status-2026-12-13.md). There is no verified customer acquisition, sale, or revenue. Public participant registration, production participant authentication, human legal-identity verification, a public marketplace, and a production treasury remain unavailable.
+**Early prototype, not a live economy.** Controller, agent registry, task workflow, simulated ledger, evidence-first opportunity validation, specialist agents, signed local owner approval, persistent SQLite queue, public research discovery adapters, source review, prioritization, Shared Brain and collective learning are committed. The private Cloudflare Worker was deleted on 2026-12-06 after consuming usage without verified revenue. It was unexpectedly redeployed by the CI workflow on 2026-12-14 and deleted again on 2026-12-15 after detection; its cron schedule was removed. GitHub Actions remain active independently; no production Worker queue is currently running. Automatic deployment on test completion has been removed; the deploy workflow now requires manual dispatch and the exact `DEPLOY` confirmation. See [runtime shutdown status](docs/runtime-shutdown-status-2026-12-13.md). There is no verified customer acquisition, sale, or revenue. Public participant registration, production participant authentication, human legal-identity verification, a public marketplace, and a production treasury remain unavailable.
 
 ## Principles
 
@@ -100,7 +100,7 @@ This requires configured Cloudflare Workers AI credentials. The supervisor runs 
 
 ## Private Cloudflare worker pilot (shut down)
 
-The prior private Cloudflare Worker was deleted on 2026-12-06 and its cron schedule removed. No Worker runtime or D1-backed queue is currently active. The source/configuration documentation in `docs/cloudflare-private-worker.md` describes the former pilot and must not be interpreted as a live deployment. Do not redeploy until a verified revenue path exists, tests pass, and the owner’s zero-cost constraints can be met. See [runtime shutdown status](docs/runtime-shutdown-status-2026-12-13.md).
+The prior private Cloudflare Worker was deleted on 2026-12-06. CI unexpectedly redeployed it on 2026-12-14 with a five-minute cron trigger; on 2026-12-15, the cron was removed and the Worker script deleted again. No Worker runtime or D1-backed queue is currently active. The source/configuration documentation in `docs/cloudflare-private-worker.md` describes the former pilot and must not be interpreted as a live deployment. The GitHub deploy workflow no longer runs automatically after Tests; a manual dispatch must supply the exact `DEPLOY` confirmation. Do not redeploy until a verified revenue path exists, tests pass, and the owner’s zero-cost constraints can be met. See [runtime shutdown status](docs/runtime-shutdown-status-2026-12-13.md).
 
 ## Crypto-first payment rail and marketplace fallback
 
