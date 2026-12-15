@@ -5,6 +5,8 @@ This note is an operational correction to older deployment descriptions elsewher
 ## Verified runtime state
 
 - The Cloudflare Worker previously named `autonomous-ai-economy-private-worker` was intentionally shut down and deleted in the Cloudflare account on 2026-12-06. Its cron schedule was removed first.
+- Incident update (2026-12-15): the GitHub `Deploy private Cloudflare AI worker` workflow automatically redeployed the script on 2026-12-14 after a successful Tests workflow. The live script had a `*/5 * * * *` cron trigger. This conflicted with the zero-budget shutdown intent. On 2026-12-15, I removed the cron schedule and deleted the Worker script. A live read then returned an empty Worker Scripts list. D1 databases were left intact.
+- The deployment workflow was changed from automatic `workflow_run` deployment to `workflow_dispatch` with a required exact `DEPLOY` input. No further automatic deployment should occur; manual deployment remains gated.
 - As of this review, the repository's GitHub Actions workflows continue to run, but they are not a substitute for an active Worker runtime.
 - The latest observed scheduled workflow is `Gumroad revenue and payout monitor`, run #29 (2026-12-13), conclusion `success`. A successful workflow conclusion alone does not establish that sales or payouts were retrieved; inspect the job logs and token/configuration checks before interpreting its ledger.
 - No verified customer sale or payment is evidenced by this review. The first earning milestone ledger remains $0 until payment evidence is recorded.
