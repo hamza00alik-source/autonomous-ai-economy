@@ -778,7 +778,4 @@ export default {
     if (request.method === "GET" && env.ASSETS) return env.ASSETS.fetch(request);
     return json({ error: "not found" }, 404);
   },
-  async scheduled(_controller, env, ctx) {
-    ctx.waitUntil(Promise.allSettled([processOne(env), pollSwarmMemo(env)]));
-  },
 };
