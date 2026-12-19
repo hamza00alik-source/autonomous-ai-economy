@@ -29,6 +29,35 @@ jobs:
             echo "available=false" >> "$GITHUB_OUTPUT"
             echo "::notice::Gumroad sales reconciliation skipped; GUMROAD_ACCESS_TOKEN is not configured."
           fi
+      - name: Record explicitly unverified status when seller token is absent
+        if: steps.token.outputs.available != 'true'
+        run: |
+          python - <<'PY'
+          import json
+          from datetime import datetime, timezone
+          report = {
+              "status": "unverified_not_configured",
+              "verified_earnings_usd": None,
+              "sales_retrieved": False,
+              "payouts_retrieved": False,
+              "reason": "GUMROAD_ACCESS_TOKEN is not configured; no seller data was queried.",
+              "checked_at": datetime.now(timezone.utc).isoformat(),
+          }
+          with open("revenue-monitor-status.json", "w", encoding="utf-8") as f:
+              json.dump(report, f, indent=2)
+              f.write("\\n")
+          with open(__import__("os").environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
+              f.write("## Gumroad reconciliation: UNVERIFIED\\n\\n")
+              f.write("Seller token is not configured. Sales and payout data were not retrieved; earnings must not be reported as zero.\\n")
+          PY
+      - name: Upload unverified monitor status
+        if: steps.token.outputs.available != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: gumroad-revenue-monitor-status
+          path: revenue-monitor-status.json
+          if-no-files-found: error
+          retention-days: 90
       - name: Set up Python
         if: steps.token.outputs.available == 'true'
         uses: actions/setup-python@v5
