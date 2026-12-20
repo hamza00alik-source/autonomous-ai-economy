@@ -45,10 +45,10 @@ jobs:
           }
           with open("revenue-monitor-status.json", "w", encoding="utf-8") as f:
               json.dump(report, f, indent=2)
-              f.write("\\n")
+              f.write("\n")
           with open(__import__("os").environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
-              f.write("## Gumroad reconciliation: UNVERIFIED\\n\\n")
-              f.write("Seller token is not configured. Sales and payout data were not retrieved; earnings must not be reported as zero.\\n")
+              f.write("## Gumroad reconciliation: UNVERIFIED\n\n")
+              f.write("Seller token is not configured. Sales and payout data were not retrieved; earnings must not be reported as zero.\n")
           PY
       - name: Upload unverified monitor status
         if: steps.token.outputs.available != 'true'
