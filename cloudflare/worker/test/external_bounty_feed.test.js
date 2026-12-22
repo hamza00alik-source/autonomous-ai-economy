@@ -18,12 +18,27 @@ const baseItem = {
   how_to_enter: ["Read the rules."],
 };
 
-test("normalizes a fresh cash bounty without treating a wallet as a stake", () => {
+test("rejects a bounty requiring a wallet", () => {
   const result = normalizeBountyFeed({ generated_at: "2026-11-21T04:58:00.000Z", items: [baseItem] }, now);
-  assert.equal(result.items.length, 1);
-  assert.equal(result.items[0].reward_usd, 36);
-  assert.deepEqual(result.items[0].requirements, ["wallet_evm"]);
-  assert.equal(result.items[0].source_url, baseItem.url);
+  assert.equal(result.items.length, 0);
+  assert.equal(result.rejected, 1);
+});
+
+test("rejects wallet signatures, gas, bonds, deposits and paid prerequisites", () => {
+  const result = normalizeBountyFeed({
+    generated_at: "2026-11-21T04:58:00.000Z",
+    items: [
+      {...baseItem, id:"wallet-signature", requires:["wallet_signature"]},
+      {...baseItem, id:"gas", requires:["gas"]},
+      {...baseItem, id:"bond", requires:["claim_bond"]},
+      {...baseItem, id:"deposit", requires:["deposit"]},
+      {...baseItem, id:"proof-fee", requires:["proof_service_fee"]},
+      {...baseItem, id:"paid-compute", requires:["paid_compute"]},
+      {...baseItem, id:"credentials", requires:["credential_access"]},
+    ],
+  }, now);
+  assert.equal(result.items.length, 0);
+  assert.equal(result.rejected, 7);
 });
 
 test("marks omitted currency as an estimate rather than asserting USD or USDC", () => {
