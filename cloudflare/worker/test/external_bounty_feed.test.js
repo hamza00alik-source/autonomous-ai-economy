@@ -11,7 +11,7 @@ const baseItem = {
   url: "https://elgora.ai/bounties/3",
   est_usd: 36,
   currency: "USDC",
-  requires: ["wallet_evm"],
+  requires: [],
   deadline: "2026-11-21T23:59:00Z",
   verified_at: "2026-11-21T04:33:46Z",
   one_liner: "A scoped local review.",
@@ -19,7 +19,7 @@ const baseItem = {
 };
 
 test("rejects a bounty requiring a wallet", () => {
-  const result = normalizeBountyFeed({ generated_at: "2026-11-21T04:58:00.000Z", items: [baseItem] }, now);
+  const result = normalizeBountyFeed({ generated_at: "2026-11-21T04:58:00.000Z", items: [{...baseItem, requires:["wallet_evm"]}] }, now);
   assert.equal(result.items.length, 0);
   assert.equal(result.rejected, 1);
 });
