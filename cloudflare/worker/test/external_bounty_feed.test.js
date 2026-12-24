@@ -74,7 +74,7 @@ test("rejects stale feeds, expired tasks, sub-dollar and risky prerequisites", (
   assert.equal(fresh.rejected, 4);
 });
 
-test("rejects social engagement and first-timer-only bounties", () => {
+test("rejects social engagement but accepts legitimate first-timer-only bounties", () => {
   const result = normalizeBountyFeed({
     generated_at: "2026-11-21T04:58:00.000Z",
     items: [
@@ -82,8 +82,18 @@ test("rejects social engagement and first-timer-only bounties", () => {
       {...baseItem, id:"first-timer", requires:["first_timers_only"]},
     ],
   }, now);
+  assert.equal(result.items.length, 1);
+  assert.equal(result.items[0].bounty_id, "first-timer");
+  assert.equal(result.rejected, 1);
+});
+
+test("continues rejecting explicitly human-only bounty requirements", () => {
+  const result = normalizeBountyFeed({
+    generated_at: "2026-11-21T04:58:00.000Z",
+    items: [{...baseItem, id:"human-only", requires:["human_only"]}],
+  }, now);
   assert.equal(result.items.length, 0);
-  assert.equal(result.rejected, 2);
+  assert.equal(result.rejected, 1);
 });
 
 test("stores only normalized items and preserves the source snapshot", async () => {
