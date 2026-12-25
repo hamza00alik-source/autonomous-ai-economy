@@ -127,3 +127,17 @@ test("fails closed on HTTP and oversized feed responses", async () => {
     /size limit/,
   );
 });
+
+
+test("allows private support-reply QA while rejecting public social replies", () => {
+  const result = normalizeBountyFeed({
+    generated_at: "2026-11-21T04:58:00.000Z",
+    items: [
+      {...baseItem, id:"support-qa", title:"Review AI support replies for empathy and policy fit"},
+      {...baseItem, id:"public-reply", title:"Write a promotional reply on X for a product"},
+    ],
+  }, now);
+  assert.equal(result.items.length, 1);
+  assert.equal(result.items[0].bounty_id, "support-qa");
+  assert.equal(result.rejected, 1);
+});
