@@ -1,7 +1,7 @@
 const FEED_URL = "https://agent-bounty-feed.dailydollar.workers.dev/earn-now";
 const MAX_FEED_BYTES = 256_000;
 const BLOCKED_REQUIREMENTS = new Set(["kyc", "stake", "bond", "claim_bond", "deposit", "purchase", "wallet", "wallet_evm", "wallet_signature", "transaction_signing", "gas", "proof_service_fee", "paid_compute", "credential_access", "account_creation", "human_only", "human-only"]);
-const SOCIAL_TASK_PATTERN = /\b(tweet|twitter|\bx\b|kol|influencer|social media|thread|comment|reply|like|follow|engagement|promote|promotion)\b/i;
+const SOCIAL_TASK_PATTERN = /\b(tweet|twitter|kol|influencer|social media|like|follow|engagement|promote|promotion)\b|\b(?:post|publish|thread|comment|reply)\b.{0,60}\b(?:on|to|for)\s+(?:x|twitter|instagram|facebook|tiktok|linkedin|reddit|youtube|telegram|social media)\b|\b(?:x|twitter|instagram|facebook|tiktok|linkedin|reddit|youtube|telegram)\b.{0,60}\b(?:post|publish|thread|comment|reply|like|follow)\b/i;
 const ALLOWED_CURRENCIES = new Set(["USD", "USDC", "USDT", "EUR", "GBP", "USD_EQUIVALENT"]);
 
 function safeSourceUrl(value) {
