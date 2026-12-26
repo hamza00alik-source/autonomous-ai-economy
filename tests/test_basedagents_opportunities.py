@@ -37,6 +37,14 @@ class BasedAgentsOpportunityTests(unittest.TestCase):
         result = self.store.save(self.lead(bounty_usdc="5.00 USDC"))
         self.assertEqual(result["state"], "review_required")
 
+    def test_legitimate_qa_documentation_and_text_categories_are_reviewable(self):
+        for category in ("qa", "quality_assurance", "quality-assurance",
+                         "documentation", "docs", "review", "text"):
+            with self.subTest(category=category):
+                result = self.store.save(self.lead(category=category))
+                self.assertEqual(result["fit_score"], 100)
+                self.assertEqual(result["state"], "review_required")
+
     def test_unpaid_unsupported_or_unclaimable_task_rejected(self):
         for lead in (
             self.lead(task_id="free", bounty_usdc=None),
