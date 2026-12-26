@@ -15,7 +15,11 @@ from pathlib import Path
 from .basedagents_marketplace import BasedAgentsPublicTasks, PaidTaskLead
 
 
-SUPPORTED_CATEGORIES = frozenset({"research", "content", "code", "data", "automation"})
+SUPPORTED_CATEGORIES = frozenset({
+    "research", "content", "code", "data", "automation",
+    "qa", "quality_assurance", "quality-assurance",
+    "documentation", "docs", "review", "text",
+})
 SUPPORTED_NETWORKS = frozenset({"eip155:8453", "eip155:84532"})
 
 
