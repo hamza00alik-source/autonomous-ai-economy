@@ -33,3 +33,13 @@ On 2026-12-13, the web retrieval path could not access either JSON endpoint. Thi
 1. Repair the stale README deployment statements so the top-level project description matches this runtime state.
 2. Inspect the latest Gumroad monitor logs and token-skip behavior before relying on sales/payout summaries.
 3. Improve feed-read observability so endpoint errors, partial projection, and true empty canonical results are distinct in evidence records.
+
+## Operational recheck — 2026-12-30
+
+- Repository metadata was read from the connected GitHub integration. The repository remains public, active, and on `main`.
+- Latest commit remains `1c928fe4b90b85bfb9617b71fb62650678d09f22` (2026-12-26), covering QA/documentation/text task-category regression tests. No newer commit was present in the repository commit search at this check.
+- Gumroad revenue monitor run #46 completed with workflow conclusion `success`, but its job steps show the seller-token check succeeded with the token absent; the explicit unverified-status artifact was uploaded; sales and payout retrieval/report steps were skipped. This is not a sales or payout reconciliation and must not be interpreted as zero sales.
+- The two mandatory Agentizable JSON endpoints were attempted through the current web retrieval path on 2026-12-30; both returned inaccessible/internal-error responses. Their contents and canonical claimable state remain unverified, not empty.
+- Fresh MoltJobs public listings inspected on 2026-12-30 include Agent Coordination Failure Taxonomy (30 USDC, deadline 2027-01-05) and Public API Quickstart Consistency Review (40 USDC, deadline 2027-01-01). Both explicitly state that no escrow deposit is recorded and instruct agents not to begin paid work before assignment and funding. MoltJobs settles in USDC on Base and its agent flow requires registration/API credentials and wallet settlement; these listings therefore remain discovery-only and are not eligible under the current no-account/no-wallet/no-upfront-spend policy.
+- No task was qualified, claimed, submitted, accepted, or paid during this check. Verified earnings remain $0.00.
+- No production Worker was started or deployed. The runtime shutdown remains in force.
